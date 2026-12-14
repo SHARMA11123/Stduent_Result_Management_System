@@ -58,6 +58,7 @@ def fetch_exam_leaderboard(
     for idx, row in enumerate(rows, start=1):
         row["rank"] = idx
         row["class_label"] = f"{row['class_name']} ({row['class_section']})"
+        row["failed_subjects"] = int(row["failed_subjects"] or 0)
         row["status"] = "PASS" if row["failed_subjects"] == 0 else "FAIL"
     return rows
 
@@ -91,7 +92,12 @@ def fetch_subject_performance(exam_id: int | None = None) -> list[dict[str, Any]
     """
     with connection.cursor() as cursor:
         cursor.execute(sql, params)
-        return _dict_fetchall(cursor)
+        rows = _dict_fetchall(cursor)
+    for row in rows:
+        row["pass_count"] = int(row["pass_count"] or 0)
+        if row["pass_rate"] is not None:
+            row["pass_rate"] = float(row["pass_rate"])
+    return rows
 
 
 def fetch_overall_pass_rate() -> dict[str, Any]:
@@ -113,7 +119,7 @@ def fetch_overall_pass_rate() -> dict[str, Any]:
     with connection.cursor() as cursor:
         cursor.execute(sql)
         row = cursor.fetchone()
-    total = row[0] or 0
-    passed = row[1] or 0
+    total = int(row[0] or 0)
+    passed = int(row[1] or 0)
     rate = round((passed * 100.0) / total, 1) if total else 0.0
     return {"total_marksheets": total, "passed_marksheets": passed, "pass_rate": rate}
