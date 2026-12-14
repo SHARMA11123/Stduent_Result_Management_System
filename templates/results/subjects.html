@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Subjects - SRMS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Subjects</h1>
+      <p class="page-subtitle">Define subjects, maximum marks, and passing thresholds</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="card-title">{% if editing %}Edit Subject ({{ editing.code }}){% else %}Add Subject{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <small style="color: var(--danger);">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">{% if editing %}Update Subject{% else %}Create Subject{% endif %}</button>
+          {% if editing %}
+            <a href="{% url 'subject_list' %}" class="btn btn-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="inline-filter">
+        <h2 class="card-title" style="margin: 0 auto 0 0;">All Subjects ({{ subjects.count }})</h2>
+        <input type="text" placeholder="Filter subjects..." data-table-filter="#subjects-table">
+      </div>
+      <div class="table-wrap">
+        <table id="subjects-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Max</th>
+              <th>Pass</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in subjects %}
+              <tr>
+                <td><strong>{{ sub.code }}</strong></td>
+                <td>{{ sub.name }}</td>
+                <td>{{ sub.max_marks }}</td>
+                <td>{{ sub.pass_marks }}</td>
+                <td>
+                  <div class="btn-row">
+                    <a href="{% url 'subject_edit' sub.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form method="post" action="{% url 'subject_delete' sub.id %}" data-confirm="Delete subject {{ sub.code }}?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No subjects added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

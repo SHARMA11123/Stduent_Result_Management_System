@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Result Lookup - Student Result Management System{% endblock %}
+
+{% block content %}
+  <section class="hero-card no-print">
+    <h1>Check Your Examination Result</h1>
+    <p>Enter your roll number and select a published examination to view and print your official marksheet.</p>
+
+    <form method="get" action="{% url 'home' %}" class="lookup-form">
+      <div>
+        <label for="lookup-roll-input">Roll Number</label>
+        <input
+          id="lookup-roll-input"
+          type="text"
+          name="roll_number"
+          value="{{ roll_number }}"
+          placeholder="e.g., STU-2026-001"
+          required
+        >
+      </div>
+      <div>
+        <label for="lookup-exam-select">Examination</label>
+        <select id="lookup-exam-select" name="exam_id" required>
+          <option value="">-- Select Examination --</option>
+          {% for exam in published_exams %}
+            <option value="{{ exam.id }}" {% if selected_exam_id == exam.id %}selected{% endif %}>
+              {{ exam.title }} ({{ exam.term }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="lookup-dob-input">Date of Birth (Optional)</label>
+        <input id="lookup-dob-input" type="date" name="dob" value="{{ dob }}">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.65rem 1.25rem;">
+          Search Result
+        </button>
+      </div>
+    </form>
+
+    {% if sample_students %}
+      <div class="sample-chips">
+        <span>Quick test roll numbers:</span>
+        {% for s in sample_students %}
+          <button type="button" class="chip-btn" data-sample-roll="{{ s.roll_number }}">
+            {{ s.roll_number }} ({{ s.full_name }})
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if lookup_error %}
+    <div class="alert alert-error no-print">
+      <span>{{ lookup_error }}</span>
+      <button type="button" class="alert-close" aria-label="Close">&times;</button>
+    </div>
+  {% endif %}
+
+  {% if marksheet %}
+    {% include "results/_marksheet_card.html" %}
+  {% elif not lookup_error %}
+    <div class="card no-print">
+      <h2 class="card-title">How It Works</h2>
+      <p style="margin: 0; color: var(--muted);">
+        Students can search any published exam above using their roll number. Faculty and administrators can
+        <a href="{% url 'login' %}">sign in</a> to manage classes, subjects, students, enter marks in bulk,
+        and analyze SQL-powered pass rates and class rankings.
+      </p>
+    </div>
+  {% endif %}
+{% endblock %}

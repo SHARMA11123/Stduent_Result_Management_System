@@ -1,0 +1,95 @@
+<section class="marksheet-card">
+  <div class="marksheet-header">
+    <div>
+      <div class="meta-label">Official Academic Statement</div>
+      <h2 style="margin: 0.2rem 0 0;">{{ marksheet.exam.title }}</h2>
+      <div style="color: var(--muted); font-size: 0.92rem;">
+        Term: {{ marksheet.exam.term }} &bull; Exam Date: {{ marksheet.exam.exam_date }}
+      </div>
+    </div>
+    <div class="btn-row no-print">
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="marksheet-meta">
+    <div>
+      <div class="meta-label">Student Name</div>
+      <div class="meta-value">{{ marksheet.student.full_name }}</div>
+    </div>
+    <div>
+      <div class="meta-label">Roll Number</div>
+      <div class="meta-value">{{ marksheet.student.roll_number }}</div>
+    </div>
+    <div>
+      <div class="meta-label">Class &amp; Section</div>
+      <div class="meta-value">{{ marksheet.student.academic_class }}</div>
+    </div>
+    <div>
+      <div class="meta-label">Result Status</div>
+      <div class="meta-value">
+        {% if marksheet.passed_all %}
+          <span class="badge badge-pass">PASS</span>
+        {% else %}
+          <span class="badge badge-fail">FAIL</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Subject</th>
+          <th>Max Marks</th>
+          <th>Pass Marks</th>
+          <th>Marks Obtained</th>
+          <th>Percentage</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in marksheet.entries %}
+          <tr>
+            <td><strong>{{ entry.subject.code }}</strong></td>
+            <td>{{ entry.subject.name }}</td>
+            <td>{{ entry.subject.max_marks }}</td>
+            <td>{{ entry.subject.pass_marks }}</td>
+            <td><strong>{{ entry.marks_obtained }}</strong></td>
+            <td>{{ entry.percentage }}%</td>
+            <td><strong>{{ entry.grade }}</strong></td>
+            <td>
+              {% if entry.is_pass %}
+                <span class="badge badge-pass">Pass</span>
+              {% else %}
+                <span class="badge badge-fail">Fail</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="marksheet-summary">
+    <div class="summary-box">
+      <div class="meta-label">Grand Total</div>
+      <div class="kpi-value" style="font-size: 1.35rem;">{{ marksheet.total_obtained }} / {{ marksheet.total_max }}</div>
+    </div>
+    <div class="summary-box">
+      <div class="meta-label">Overall Percentage</div>
+      <div class="kpi-value" style="font-size: 1.35rem;">{{ marksheet.percentage }}%</div>
+    </div>
+    <div class="summary-box">
+      <div class="meta-label">Overall Grade</div>
+      <div class="kpi-value" style="font-size: 1.35rem;">{{ marksheet.grade }}</div>
+    </div>
+    <div class="summary-box">
+      <div class="meta-label">Division</div>
+      <div class="kpi-value" style="font-size: 1.2rem;">{{ marksheet.division }}</div>
+    </div>
+  </div>
+</section>

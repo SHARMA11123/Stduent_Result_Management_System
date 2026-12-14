@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - SRMS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Academic Analytics Dashboard</h1>
+      <p class="page-subtitle">Real-time KPIs and SQL-aggregated class &amp; subject performance</p>
+    </div>
+    <div class="btn-row">
+      <a href="{% url 'exam_list' %}" class="btn btn-primary">Enter / Manage Marks</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-value">{{ total_students }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Classes</div>
+      <div class="kpi-value">{{ total_classes }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Subjects</div>
+      <div class="kpi-value">{{ total_subjects }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Exams</div>
+      <div class="kpi-value">{{ total_exams }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Overall Pass Rate</div>
+      <div class="kpi-value">{{ pass_summary.pass_rate }}%</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <form method="get" class="inline-filter" style="margin-bottom: 0;">
+      <strong>Filter SQL Reports:</strong>
+      <select name="exam_id">
+        <option value="">All Examinations</option>
+        {% for exam in exams %}
+          <option value="{{ exam.id }}" {% if selected_exam_id == exam.id %}selected{% endif %}>
+            {{ exam.title }} ({{ exam.term }})
+          </option>
+        {% endfor %}
+      </select>
+      <select name="class_id">
+        <option value="">All Classes</option>
+        {% for cls in classes %}
+          <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
+            {{ cls }}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Reset</a>
+    </form>
+  </div>
+
+  <div class="grid-equal-2">
+    <div class="card">
+      <h2 class="card-title">Subject Average Score (%)</h2>
+      <div class="chart-canvas-wrap">
+        <canvas id="subjectChart" width="520" height="240"></canvas>
+      </div>
+      <script id="subject-chart-data" type="application/json">{{ chart_json|safe }}</script>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Subject Performance Summary (SQL)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Entries</th>
+              <th>Avg</th>
+              <th>High / Low</th>
+              <th>Pass Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in subject_stats %}
+              <tr>
+                <td><strong>{{ row.code }}</strong> - {{ row.name }}</td>
+                <td>{{ row.total_entries }}</td>
+                <td>{{ row.avg_marks|default:"—" }} / {{ row.max_marks }}</td>
+                <td>{{ row.max_marks_scored|default:"—" }} / {{ row.min_marks|default:"—" }}</td>
+                <td>
+                  {% if row.pass_rate is not None %}
+                    <span class="badge {% if row.pass_rate >= 60 %}badge-pass{% else %}badge-warn{% endif %}">
+                      {{ row.pass_rate }}%
+                    </span>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No subjects available yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 1.5rem;">
+    <h2 class="card-title">Top Performers Leaderboard (SQL Aggregation)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Roll No</th>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Exam</th>
+            <th>Total</th>
+            <th>Percentage</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in leaderboard %}
+            <tr>
+              <td><strong>#{{ row.rank }}</strong></td>
+              <td>{{ row.roll_number }}</td>
+              <td>{{ row.full_name }}</td>
+              <td>{{ row.class_label }}</td>
+              <td>{{ row.exam_title }}</td>
+              <td>{{ row.total_obtained }} / {{ row.total_max }}</td>
+              <td><strong>{{ row.percentage }}%</strong></td>
+              <td>
+                <span class="badge {% if row.status == 'PASS' %}badge-pass{% else %}badge-fail{% endif %}">
+                  {{ row.status }}
+                </span>
+              </td>
+              <td>
+                <a href="{% url 'student_marksheet' row.student_id row.exam_id %}" class="btn btn-secondary btn-sm">
+                  Marksheet
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9">No exam results recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

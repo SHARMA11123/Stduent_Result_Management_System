@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Students - SRMS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Students</h1>
+      <p class="page-subtitle">Enroll students, update profiles, and inspect marksheets</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="card-title">{% if editing %}Edit Student ({{ editing.roll_number }}){% else %}Enroll Student{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <small style="color: var(--danger);">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">{% if editing %}Update Student{% else %}Enroll Student{% endif %}</button>
+          {% if editing %}
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <form method="get" class="inline-filter">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search roll or name..." data-table-filter="#students-table">
+        <select name="class_id">
+          <option value="">All Classes</option>
+          {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>{{ cls }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+
+      <div class="table-wrap">
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Class</th>
+              <th>DOB</th>
+              <th>Marksheet</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for st in students %}
+              <tr>
+                <td><strong>{{ st.roll_number }}</strong></td>
+                <td>
+                  {{ st.full_name }}
+                  {% if st.email %}<br><small style="color: var(--muted);">{{ st.email }}</small>{% endif %}
+                </td>
+                <td>{{ st.academic_class }}</td>
+                <td>{{ st.date_of_birth }}</td>
+                <td>
+                  {% for exam in exams|slice:":2" %}
+                    <a href="{% url 'student_marksheet' st.id exam.id %}" class="badge badge-neutral" style="margin-bottom: 2px;">
+                      {{ exam.title }}
+                    </a>
+                  {% empty %}
+                    <span style="color: var(--muted);">No exams</span>
+                  {% endfor %}
+                </td>
+                <td>
+                  <div class="btn-row">
+                    <a href="{% url 'student_edit' st.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form method="post" action="{% url 'student_delete' st.id %}" data-confirm="Remove {{ st.full_name }} and all their results?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No students found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

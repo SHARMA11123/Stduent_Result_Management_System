@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Exams &amp; Marks - SRMS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Examinations &amp; Marks</h1>
+      <p class="page-subtitle">Schedule exams, enter class marks, publish results, and export CSV reports</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="card-title">{% if editing %}Edit Examination{% else %}Create Examination{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            {% if field.field.widget.input_type == 'checkbox' %}
+              <label style="display: flex; align-items: center; gap: 0.5rem;">
+                {{ field }} <span>{{ field.label }} (visible on public portal)</span>
+              </label>
+            {% else %}
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            {% endif %}
+            {% if field.errors %}
+              <small style="color: var(--danger);">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">{% if editing %}Update Exam{% else %}Create Exam{% endif %}</button>
+          {% if editing %}
+            <a href="{% url 'exam_list' %}" class="btn btn-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Examinations ({{ exams.count }})</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Term</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exam in exams %}
+              <tr>
+                <td><strong>{{ exam.title }}</strong></td>
+                <td>{{ exam.term }}</td>
+                <td>{{ exam.exam_date }}</td>
+                <td>
+                  {% if exam.is_published %}
+                    <span class="badge badge-pass">Published</span>
+                  {% else %}
+                    <span class="badge badge-warn">Draft</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="btn-row">
+                    <a href="{% url 'exam_marks_entry' exam.id %}" class="btn btn-primary btn-sm">Enter Marks</a>
+                    <a href="{% url 'exam_export_csv' exam.id %}" class="btn btn-secondary btn-sm">CSV</a>
+                    <form method="post" action="{% url 'exam_toggle_publish' exam.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-secondary btn-sm">
+                        {% if exam.is_published %}Unpublish{% else %}Publish{% endif %}
+                      </button>
+                    </form>
+                    <a href="{% url 'exam_edit' exam.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form method="post" action="{% url 'exam_delete' exam.id %}" data-confirm="Delete exam {{ exam.title }} and all its marks?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No examinations created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
